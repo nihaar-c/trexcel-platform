@@ -93,8 +93,17 @@ export default async function AdminUserDetailPage({
 
       {/* Header */}
       <div className="mb-8 flex items-center gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-lg font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-          {(profile.first_name?.[0] ?? profile.email?.[0] ?? "?").toUpperCase()}
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-100 text-xl font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+          {details?.avatar_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={details.avatar_url}
+              alt={`${name} profile picture`}
+              className="h-16 w-16 object-cover"
+            />
+          ) : (
+            (profile.first_name?.[0] ?? profile.email?.[0] ?? "?").toUpperCase()
+          )}
         </div>
         <div>
           <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">

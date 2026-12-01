@@ -45,6 +45,18 @@ async function rows() {
 
 beforeEach(() => vi.clearAllMocks());
 
+describe("AdminUsersPage — avatars", () => {
+  it("shows a thumbnail only for users who uploaded a picture", async () => {
+    setup([
+      { user_id: "a", avatar_url: "https://x.supabase.co/a.png" },
+      { user_id: "b", avatar_url: null },
+    ]);
+    const html = renderToStaticMarkup((await Page()) as any);
+    expect(html.match(/<img/g)).toHaveLength(1);
+    expect(html).toContain('src="https://x.supabase.co/a.png"');
+  });
+});
+
 describe("AdminUsersPage — profile completion indicator", () => {
   it("is done only for users with every field, including the avatar", async () => {
     setup([

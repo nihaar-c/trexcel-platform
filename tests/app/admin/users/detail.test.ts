@@ -148,6 +148,28 @@ describe("AdminUserDetailPage — name display", () => {
 });
 
 // ---------------------------------------------------------------------------
+// avatar
+// ---------------------------------------------------------------------------
+
+describe("AdminUserDetailPage — avatar", () => {
+  it("shows the uploaded profile picture in the header", async () => {
+    setup({ details: BASE_DETAILS });
+    const html = await render();
+    expect(html).toContain('src="https://example.com/avatar.png"');
+    expect(html).toContain('alt="Jane Doe profile picture"');
+  });
+
+  it("falls back to the initial when there is no picture or details row", async () => {
+    setup({ details: { ...BASE_DETAILS, avatar_url: null } });
+    expect(await render()).not.toContain("<img");
+    setup({ details: null });
+    const html = await render();
+    expect(html).not.toContain("<img");
+    expect(html).toContain(">J</div>");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // profile completion badge
 // ---------------------------------------------------------------------------
 

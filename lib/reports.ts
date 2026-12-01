@@ -22,6 +22,7 @@ export const REPORT_FIELDS: ReportField[] = [
   { key: "team_size", label: "Team Size" },
   { key: "invite_code", label: "Team Invite Code" },
   { key: "waiver", label: "Waiver Completed" },
+  { key: "avatar", label: "Profile Picture", sensitive: true },
   { key: "gender", label: "Gender", sensitive: true },
   { key: "race", label: "Race", sensitive: true },
   { key: "address", label: "Address", sensitive: true },
@@ -93,6 +94,7 @@ type DetailRow = {
   phone: string | null;
   school_name: string | null;
   student_id: string | null;
+  avatar_url: string | null;
   gender: string | null;
   race: string | null;
   address: string | null;
@@ -158,7 +160,7 @@ export async function loadReportRows(supabase: SupabaseClient): Promise<ReportRo
     supabase
       .from("student_details")
       .select(
-        "user_id, first_name, last_name, phone, school_name, student_id, gender, race, address, zip_code, parent_first_name, parent_last_name, parent_email, parent_phone",
+        "user_id, first_name, last_name, phone, school_name, student_id, avatar_url, gender, race, address, zip_code, parent_first_name, parent_last_name, parent_email, parent_phone",
       ),
     supabase.from("waivers").select("user_id").not("completed_at", "is", null),
   ]);
@@ -199,6 +201,7 @@ export async function loadReportRows(supabase: SupabaseClient): Promise<ReportRo
       team_size: team ? String(sizeByTeam.get(teamKey(p)) ?? 0) : "",
       invite_code: clean(p.teams?.invite_code),
       waiver: waiverDone.has(p.id) ? "Yes" : "No",
+      avatar: clean(d?.avatar_url),
       gender: clean(d?.gender),
       race: clean(d?.race),
       address: clean(d?.address),

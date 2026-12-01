@@ -62,6 +62,9 @@ export default async function AdminUsersPage() {
   ]);
 
   const waiverDone = new Set((waivers ?? []).map((w) => w.user_id));
+  const avatarById = new Map(
+    (details ?? []).map((d) => [d.user_id, d.avatar_url as string | null]),
+  );
   const profileDone = new Set(
     (details ?? []).filter(isProfileComplete).map((d) => d.user_id),
   );
@@ -128,7 +131,15 @@ export default async function AdminUsersPage() {
                   className="cursor-pointer transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
                 >
                   <td className="font-medium text-zinc-900 dark:text-zinc-50">
-                    <Link href={href} className={cell}>
+                    <Link href={href} className={`${cell} flex items-center gap-3`}>
+                      {avatarById.get(p.id) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={avatarById.get(p.id)!}
+                          alt=""
+                          className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        />
+                      )}
                       {p.first_name || p.last_name
                         ? `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim()
                         : "—"}

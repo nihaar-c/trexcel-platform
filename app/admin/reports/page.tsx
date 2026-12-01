@@ -157,7 +157,16 @@ export default async function AdminReportsPage({
                     <tr key={j}>
                       {cols.map((c) => (
                         <td key={c.key} className="px-4 py-2 text-zinc-700 dark:text-zinc-300">
-                          {r[c.key] || "—"}
+                          {c.key === "avatar" && r.avatar ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={r.avatar}
+                              alt={`${r.student_name || "Student"} profile picture`}
+                              className="h-10 w-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            r[c.key] || "—"
+                          )}
                         </td>
                       ))}
                     </tr>

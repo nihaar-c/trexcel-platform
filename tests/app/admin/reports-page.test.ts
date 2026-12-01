@@ -33,7 +33,7 @@ beforeEach(() => {
     }),
     student_details: makeQuery({
       data: [
-        { user_id: "a", school_name: "Hill High School" },
+        { user_id: "a", school_name: "Hill High School", avatar_url: "https://x.supabase.co/a.png" },
         { user_id: "b", school_name: "hill high school" },
         { user_id: "c", school_name: "Hill" },
         { user_id: "d", school_name: "Lick" },
@@ -91,5 +91,11 @@ describe("AdminReportsPage", () => {
 
   it("with the team preset, no custom checkbox is pre-checked", async () => {
     expect(await render({ preset: "teams" })).not.toContain("checked");
+  });
+
+  it("renders the profile picture as an image when that column is chosen", async () => {
+    const html = await render({ fields: ["student_name", "avatar"] });
+    expect(html).toContain(">Profile Picture</th>");
+    expect(html).toContain('src="https://x.supabase.co/a.png"');
   });
 });

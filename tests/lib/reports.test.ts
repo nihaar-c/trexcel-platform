@@ -55,6 +55,14 @@ describe("buildReport", () => {
 });
 
 describe("toCsv", () => {
+  it("writes the profile picture URL (blank when none)", () => {
+    const groups = buildReport(
+      [r({ first_name: "A", avatar: "https://x.supabase.co/a.png" }), r({ first_name: "B" })],
+      null,
+    );
+    const csv = toCsv(groups, { fields: ["first_name", "avatar"], groupBy: null });
+    expect(csv).toBe(`\uFEFFFirst Name,Profile Picture\r\nA,https://x.supabase.co/a.png\r\nB,\r\n`);
+  });
   it("adds a Group column, quotes, and neutralises formulas", () => {
     const groups = buildReport([r({ school_name: "X", first_name: '=HYP("a",b)' })], "school_name");
     const csv = toCsv(groups, { fields: ["first_name"], groupBy: "school_name" });
@@ -67,6 +75,11 @@ import { GROUPABLE, loadReportRows, normalizeSchools, schoolKey } from "@/lib/re
 import { makeQuery } from "../helpers/query";
 
 describe("field catalogue", () => {
+  it("offers a sensitive, non-groupable Profile Picture column", () => {
+    const f = REPORT_FIELDS.find((x) => x.key === "avatar");
+    expect(f).toMatchObject({ label: "Profile Picture", sensitive: true });
+    expect(GROUPABLE).not.toContain("avatar");
+  });
   it("does not offer city or state", () => {
     const keys = REPORT_FIELDS.map((f) => f.key);
     expect(keys).not.toContain("city");
@@ -96,7 +109,7 @@ describe("loadReportRows", () => {
           { id: "3", email: "j@x.com", first_name: "Judy", last_name: "J", phone: null, role: "judge", teams: null },
           { id: "4", email: "m@x.com", first_name: "Mia", last_name: "M", phone: null, role: "mentor", teams: team },
         ],
-        [{ user_id: "1", first_name: "New", last_name: "Name", phone: "999", school_name: "Lincoln", parent_first_name: "P", parent_last_name: "Q" }],
+        [{ user_id: "1", first_name: "New", last_name: "Name", phone: "999", school_name: "Lincoln", avatar_url: " https://x.supabase.co/1.png ", parent_first_name: "P", parent_last_name: "Q" }],
         [{ user_id: "1" }],
       ),
     );
@@ -110,8 +123,9 @@ describe("loadReportRows", () => {
       invite_code: "ABC123",
       waiver: "Yes",
       parent_name: "P Q",
+      avatar: "https://x.supabase.co/1.png",
     });
-    expect(rows[1]).toMatchObject({ student_name: "Bo", phone: "222", school_name: "", waiver: "No" });
+    expect(rows[1]).toMatchObject({ student_name: "Bo", phone: "222", school_name: "", waiver: "No", avatar: "" });
   });
 
   it("keys team size and team count by team id, not name", async () => {
