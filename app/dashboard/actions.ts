@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { SUBMISSIONS_ENABLED } from "@/lib/features";
+import { REGISTRATION_OPEN, SUBMISSIONS_ENABLED } from "@/lib/features";
 import { CHECKPOINT_FORMS } from "@/lib/checkpoints";
 import { PROFILE_SELECT, isProfileComplete } from "@/lib/profile";
 import { notifyOrganizers, esc as escHtml } from "@/lib/notifications";
@@ -17,6 +17,7 @@ export async function createTeam(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  if (!REGISTRATION_OPEN) return { error: "Registration is closed. New teams can no longer be created or joined." };
   const supabase = await createClient();
   const {
     data: { user },
@@ -62,6 +63,7 @@ export async function joinTeam(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  if (!REGISTRATION_OPEN) return { error: "Registration is closed. New teams can no longer be created or joined." };
   const supabase = await createClient();
   const {
     data: { user },

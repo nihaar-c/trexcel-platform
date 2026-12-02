@@ -8,6 +8,7 @@ import WaiverTab from "./WaiverTab";
 import HelpTab from "./HelpTab";
 import CheckpointTab from "./CheckpointTab";
 import { saveMentorRequest } from "./actions";
+import { CHECKPOINT_1_VISIBLE, REGISTRATION_OPEN } from "@/lib/features";
 
 type Profile = { role: string | null; team_id: string | null } | null;
 
@@ -65,7 +66,7 @@ type Props = {
 type StudentTab = "overview" | "team" | "profile" | "waiver" | "mentor_request" | "help" | "checkpoint_1" | "checkpoint_2";
 type MentorTab = "overview" | "team";
 
-const STUDENT_TABS: { id: StudentTab; label: string }[] = [
+const ALL_STUDENT_TABS: { id: StudentTab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "team", label: "Team" },
   { id: "profile", label: "Info" },
@@ -76,6 +77,10 @@ const STUDENT_TABS: { id: StudentTab; label: string }[] = [
   { id: "help", label: "Help" },
 ];
 
+const STUDENT_TABS = ALL_STUDENT_TABS.filter(
+  (t) => t.id !== "checkpoint_1" || CHECKPOINT_1_VISIBLE,
+);
+
 const MENTOR_TABS: { id: MentorTab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "team", label: "Team" },
@@ -83,11 +88,23 @@ const MENTOR_TABS: { id: MentorTab; label: string }[] = [
 
 function TeamView({ team, readOnly }: { team: Team; readOnly: boolean }) {
   if (!team) {
-    return readOnly ? (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">No team yet.</p>
-    ) : (
-      <TeamSetup />
-    );
+    if (readOnly) {
+      return <p className="text-sm text-zinc-500 dark:text-zinc-400">No team yet.</p>;
+    }
+    if (!REGISTRATION_OPEN) {
+      return (
+        <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-950">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            Registration is closed
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            Team registration has ended, so new teams can no longer be created or joined.
+            Contact the organizers if you think this is a mistake.
+          </p>
+        </div>
+      );
+    }
+    return <TeamSetup />;
   }
 
   return (
@@ -242,7 +259,7 @@ export default function DashboardTabs({
             {studentTab === "waiver" && (
               <WaiverTab waiver={waiver} userId={userId} />
             )}
-            {studentTab === "checkpoint_1" && (
+            {studentTab === "checkpoint_1" && CHECKPOINT_1_VISIBLE && (
               <CheckpointTab
                 checkpoint={1}
                 hasTeam={!!profile?.team_id}

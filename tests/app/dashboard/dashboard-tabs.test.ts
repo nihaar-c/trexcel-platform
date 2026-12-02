@@ -35,9 +35,9 @@ const render = (role: string | null) =>
   );
 
 describe("DashboardTabs", () => {
-  it("shows Checkpoint 1 and Checkpoint 2 tabs for students", () => {
+  it("hides the Checkpoint 1 tab (deadline passed) but keeps Checkpoint 2", () => {
     const html = render("student");
-    expect(html).toContain("Checkpoint 1");
+    expect(html).not.toContain("Checkpoint 1");
     expect(html).toContain("Checkpoint 2");
   });
 
@@ -48,7 +48,12 @@ describe("DashboardTabs", () => {
   });
 
   it("treats a missing role as a student", () => {
-    expect(render(null)).toContain("Checkpoint 1");
+    expect(render(null)).toContain("Checkpoint 2");
+  });
+
+  it("shows a registration-closed notice instead of team setup for students without a team", () => {
+    const html = render("student");
+    expect(html).toContain("Registration is closed");
   });
 
   it("does not show checkpoint tabs to mentors", () => {
